@@ -1,0 +1,33 @@
+WITH RECURSIVE TEMP(SOURCE_SFC,SFC,SOURCE_QTY,LEVEL_NUM) AS (
+    SELECT 
+        S.SFC AS SOURCE_SFC,
+        S.SFC,
+        S.QTY,
+        S.QTY AS SOURCE_QTY,
+        1 AS LEVEL_NUM
+    FROM 
+        SFC S 
+    LEFT JOIN 
+        Z_SFC_SPLIT_LOG ZSSL 
+    ON 
+        S.SFC = ZSSL.SOURCE_SFC 
+    WHERE 
+        ZSSL.SOURCE_SFC IS NOT NULL
+    
+    UNION ALL
+    
+    SELECT  
+        ZSSL.SOURCE_SFC,
+        ZSSL.TARGET_SFC AS SFC,
+        ZSSL.QTY,
+        ZSSL.SOURCE_QTY,
+        T.LEVEL_NUM+1 AS LEVEL_NUM
+    FROM 
+        Z_SFC_SPLIT_LOG ZSSL 
+     JOIN 
+        TEMP T 
+    ON 
+        T.SFC = ZSSL.TARGET_SFC
+    WHERE T.LEVEL_NUM<3
+)
+SELECT * FROM TEMP;
